@@ -88,7 +88,7 @@ h1 {
   z-index: 2;
   background: var(--head-img) center / contain no-repeat;
   filter: drop-shadow(0 2px 3px #000c);
-  transform: scale(2.4);
+  transform: scale(var(--head-scale, 2.4));
 }
 
 .cell.food {
@@ -163,4 +163,20 @@ button:hover {
 button.secondary {
   color: #e6edf3;
   background: #263243;
+}
+
+.settings label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  color: #c9d4df;
+  cursor: pointer;
+  user-select: none;
+}
+
+.settings input {
+  width: 18px;
+  height: 18px;
+  accent-color: #7ee787;
 }

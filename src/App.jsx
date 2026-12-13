@@ -3,6 +3,11 @@ import { SIZE, createGame, queueTurn, speedFor, step } from './game.js'
 import headImg from './assets/head.png'
 
 const HIGH_KEY = 'snake-high-score'
+const GROW_KEY = 'snake-grow-head'
+
+// 頭的大小（倍數）：基本 2.4 倍，每 10 分大 0.15 倍，最大 8 倍
+const BASE_HEAD = 2.4
+const headScaleFor = (score) => Math.min(8, BASE_HEAD + (score / 10) * 0.15)
 
 function reducer(state, action) {
   switch (action.type) {
@@ -47,9 +52,25 @@ function loadHigh() {
 export default function App() {
   const [game, dispatch] = useReducer(reducer, undefined, createGame)
   const [high, setHigh] = useState(loadHigh)
+  const [growHead, setGrowHead] = useState(() => {
+    try {
+      return localStorage.getItem(GROW_KEY) !== 'off'
+    } catch {
+      return true
+    }
+  })
+  const toggleGrowHead = (on) => {
+    setGrowHead(on)
+    try {
+      localStorage.setItem(GROW_KEY, on ? 'on' : 'off')
+    } catch {
+      /* 忽略 */
+    }
+  }
   const touchStart = useRef(null)
 
   const speed = speedFor(game.eaten)
+  const headScale = growHead ? headScaleFor(game.score) : BASE_HEAD
   const shownHigh = Math.max(high, game.score)
 
   // 遊戲迴圈：依目前速度每隔 1000/speed 毫秒前進一格
@@ -138,7 +159,7 @@ export default function App() {
 
       <div
         className={`board dir-${game.dir}`}
-        style={{ '--size': SIZE, '--head-img': `url(${headImg})` }}
+        style={{ '--size': SIZE, '--head-img': `url(${headImg})`, '--head-scale': headScale }}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -176,6 +197,17 @@ export default function App() {
           重新開始
         </button>
       </div>
+
+      <section className="settings">
+        <label>
+          <input
+            type="checkbox"
+            checked={growHead}
+            onChange={(e) => toggleGrowHead(e.target.checked)}
+          />
+          分數越高，頭越大
+        </label>
+      </section>
     </main>
   )
 }
